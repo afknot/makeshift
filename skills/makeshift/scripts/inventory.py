@@ -138,7 +138,8 @@ def add_entry(inv, raw):
         raise ValueError(f"entry needs a name: {raw}")
     plural = KINDS[kind]
     existing = {e["id"] for _, e in all_entries(inv)}
-    base = raw.get("id") or f"{kind[0]}-{slug(raw['name'])}"
+    prefix = {"tool": "t", "material": "m", "consumable": "c", "skill": "k", "space": "s"}[kind]
+    base = raw.get("id") or f"{prefix}-{slug(raw['name'])}"
     eid, n = base, 2
     while eid in existing:
         # same name and kind: merge quantities instead of duplicating
