@@ -12,6 +12,7 @@ Commands:
   check --needs FILE|-      have / substitute / missing for a requirements list
   render --out FILE.html    searchable pantry-style page
   wish --add NAME [--why W] [--price P] | wish --done NAME   manage the wishlist
+  prefs [--set key=value ...]                                  show or set preferences
   log --name N --verdict build|buy|hybrid [--used id,id]       record a finished project
 
 The file is found from --file, else ./makeshift-inventory.json, else ~/.makeshift/inventory.json.
@@ -429,6 +430,19 @@ def cmd_wish(args, path):
     save(path, inv)
 
 
+def cmd_prefs(args, path):
+    inv = load(path)
+    for pair in args.set or []:
+        key, _, val = pair.partition("=")
+        try:
+            inv["prefs"][key] = json.loads(val)
+        except json.JSONDecodeError:
+            inv["prefs"][key] = val
+    if args.set:
+        save(path, inv)
+    print(json.dumps(inv["prefs"], indent=2, ensure_ascii=False))
+
+
 def cmd_log(args, path):
     inv = load(path)
     used = [u.strip() for u in (args.used or "").split(",") if u.strip()]
@@ -454,11 +468,12 @@ def main():
     p = sub.add_parser("check"); p.add_argument("--needs", required=True)
     p = sub.add_parser("render"); p.add_argument("--out", default="inventory.html")
     p = sub.add_parser("wish"); p.add_argument("--add"); p.add_argument("--done"); p.add_argument("--why"); p.add_argument("--price", type=float)
+    p = sub.add_parser("prefs"); p.add_argument("--set", action="append")
     p = sub.add_parser("log"); p.add_argument("--name", required=True); p.add_argument("--verdict", choices=["build", "buy", "hybrid"], required=True); p.add_argument("--used")
     args = ap.parse_args()
     path = find_file(args.file)
     {"init": cmd_init, "add": cmd_add, "update": cmd_update, "remove": cmd_remove, "list": cmd_list,
-     "find": cmd_find, "check": cmd_check, "render": cmd_render, "wish": cmd_wish, "log": cmd_log}[args.cmd](args, path)
+     "find": cmd_find, "check": cmd_check, "render": cmd_render, "wish": cmd_wish, "log": cmd_log, "prefs": cmd_prefs}[args.cmd](args, path)
 
 
 if __name__ == "__main__":

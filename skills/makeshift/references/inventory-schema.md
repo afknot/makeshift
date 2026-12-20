@@ -21,7 +21,7 @@ One JSON object. Example: `assets/inventory-example.json`.
 }
 ```
 
-`prefs.enjoys_building` runs from 0 to 1. At 0 the user only wants the result. At 1 the making is the point. If it is unknown, ask once and store the answer.
+`prefs.enjoys_building` runs from 0 to 1. At 0 the user only wants the result. At 1 the making is the point. If it is unknown, ask once and store the answer with `inventory.py prefs --set enjoys_building=0.7`.
 
 ## Entries
 
@@ -53,9 +53,9 @@ Capabilities are verbs, so substitutes match. Prefer these tags and add new ones
 - **Cut**: `cut-wood-straight`, `cut-wood-curve`, `cut-wood-rip`, `cut-sheet-goods`, `cut-metal`, `cut-metal-sheet`, `cut-plastic`, `cut-fabric`, `cut-paper`, `cut-tile`, `cut-pipe`
 - **Shape**: `drill-wood`, `drill-metal`, `drill-masonry`, `drive-screws`, `rout-edge`, `rout-groove`, `sand`, `plane`, `carve`, `turn-lathe`, `file-shape`, `bend-metal`, `grind`
 - **Join**: `clamp`, `glue-wood`, `glue-general`, `nail`, `staple`, `rivet`, `pocket-hole`, `dowel`, `weld`, `braze`, `solder`, `crimp`, `sew-hand`, `sew-machine`, `serge`, `embroider`
-- **Make**: `print-3d`, `cut-laser`, `engrave-laser`, `mill-cnc`, `cast-resin`, `mold-silicone`, `fire-kiln`, `throw-pottery`, `heat-shrink`, `heat-gun`
+- **Make**: `print-3d`, `cut-laser`, `engrave-laser`, `cut-vinyl`, `mill-cnc`, `cast-resin`, `mold-silicone`, `fire-kiln`, `throw-pottery`, `heat-shrink`, `heat-gun`, `bind-books`, `plate-electro`, `clean-ultrasonic`, `repair-watch`
 - **Finish**: `paint-brush`, `paint-spray`, `stain`, `seal-finish`, `dye-fabric`, `print-screen`
-- **Measure and electrical**: `measure-length`, `measure-angle`, `mark-layout`, `check-level`, `measure-electrical`, `program-microcontroller`, `wire-low-voltage`
+- **Measure and electrical**: `measure-length`, `measure-precise`, `measure-angle`, `mark-layout`, `check-level`, `measure-electrical`, `measure-signal`, `program-microcontroller`, `wire-low-voltage`
 - **Space**: `outdoor-finish`, `ventilated`, `large-assembly`, `messy-ok`
 
 ## Fast intake methods
