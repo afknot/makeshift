@@ -9,7 +9,8 @@ One JSON object. Example: `assets/inventory-example.json`.
     "enjoys_building": 0.6,
     "interests": ["woodworking", "home decor"],
     "budget_note": "happy to spend on tools that get reused",
-    "units": "imperial"
+    "units": "imperial",
+    "cad": "claude"
   },
   "spaces": [ { "id": "garage", "name": "Garage bench", "notes": "no dust collection", "can": ["outdoor-finish"] } ],
   "tools": [ ... ],
@@ -21,7 +22,7 @@ One JSON object. Example: `assets/inventory-example.json`.
 }
 ```
 
-`prefs.enjoys_building` runs from 0 to 1. At 0 the user only wants the result. At 1 the making is the point. If it is unknown, ask once and store the answer with `inventory.py prefs --set enjoys_building=0.7`.
+`prefs.cad` says how the user gets 3D models: `claude` (Claude writes OpenSCAD for them), `self` (they model their own), or `download` (they print others' files). `prefs.enjoys_building` runs from 0 to 1. At 0 the user only wants the result. At 1 the making is the point. If it is unknown, ask once and store the answer with `inventory.py prefs --set enjoys_building=0.7`.
 
 ## Entries
 
