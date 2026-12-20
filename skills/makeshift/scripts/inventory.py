@@ -392,7 +392,8 @@ def cmd_render(args, path):
 *{{box-sizing:border-box}}
 body{{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:960px;margin:0 auto;padding:1.5rem}}
 h1{{margin:0 0 .25rem}} .meta{{color:var(--muted);margin:0 0 1rem}}
-input{{width:100%;font:inherit;padding:.7rem 1rem;border:2px solid var(--line);border-radius:10px;background:transparent;color:inherit;position:sticky;top:.5rem}}
+.search{{position:sticky;top:0;z-index:10;background:var(--bg);padding:.5rem 0 .75rem;margin:0 -.25rem;padding-inline:.25rem;box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}}
+input{{width:100%;font:inherit;padding:.7rem 1rem;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}}
 input:focus{{outline:3px solid var(--accent);outline-offset:1px}}
 h2,summary{{font-size:1.1rem;font-weight:650;margin:1.5rem 0 .5rem;cursor:default}} summary{{cursor:pointer}}
 ul{{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:.5rem}}
@@ -402,7 +403,7 @@ ul{{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat
 </style></head><body>
 <h1>Makeshift inventory</h1><p class="meta">{counts} · rendered {today()}</p>
 <label for="q" class="meta">Search by name, capability, location or notes</label>
-<input id="q" type="search" placeholder="e.g. clamp, cut-wood-curve, garage" autofocus>
+<div class="search"><input id="q" type="search" placeholder="e.g. clamp, cut-wood-curve, garage" autofocus></div>
 {front}
 {back}
 <script>
