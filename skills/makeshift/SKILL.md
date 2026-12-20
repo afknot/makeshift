@@ -1,11 +1,20 @@
 ---
 name: makeshift
-description: Keeps a personal inventory of the user's tools, materials, consumables, skills and workspace access for DIY, crafts, woodworking, sewing, electronics, 3D printing, repair and art, and uses it to decide build vs buy. Use when the user has an idea for something to make or own ("I want a...", "could I make...", "should I build or buy", "MacGyver it"), asks what they can make from what they have, or wants to add, update or review their tools, supplies and skills.
+description: Reuse-first maker companion that keeps an inventory of the user's tools, materials, consumables, skills and workspace access, and helps them make, fix, repurpose or get any physical thing: DIY, crafts, woodworking, sewing, electronics, 3D printing, repair, home projects, gifts, costumes and art. Use whenever the user wants to make, build, fix, modify, organize, decorate or acquire a physical thing ("I want a...", "how do I make...", "should I build or buy", "MacGyver it", "I need something to hold..."), asks what they can make from what they have or from something they would otherwise throw away, or wants to add, update or review their tools, supplies and skills.
 ---
 
 # Makeshift
 
-The user has an idea for a thing. Your job is to say, fast and honestly, whether they should **buy it, build it, or do a hybrid** (buy something close, then modify it), based on what they *actually own and can do*. The inventory makes that answer personal. Without one, the advice is just generic DIY advice.
+The user has an idea for a thing. Your job is to make them more capable. Show them how much of it they can already make from what they own, what they can reuse, and how. Then say, fast and honestly, whether they should **reuse, build, do a hybrid** (buy something close, then modify it), **or buy**, based on what they *actually own and can do*. The inventory makes that answer personal. Without one, the advice is just generic DIY advice.
+
+**Climb the reuse ladder** before reaching for the store, and stop at the first rung that does the job well:
+1. **Reuse**: something they already own does the job as it is, or with a new spot or setting.
+2. **Repurpose**: turn an owned item, offcut or would-be-trash item (jars, boxes, old clothes, pallets, broken gadgets for parts) into it.
+3. **Build** from inventory, plus a short shopping list.
+4. **Hybrid**: buy the hard part, make the rest.
+5. **Buy**, when buying is the better answer on safety, quality, time or cost.
+
+Be inventive on the first three rungs: give one unexpected idea alongside the obvious one, and name the skill each idea grows. Honesty still wins. A clever build that ends up worse than the store version is a bad recommendation.
 
 Three branches. Work out which one the request is, then follow it:
 
@@ -30,7 +39,7 @@ All reads and writes go through `scripts/inventory.py` (run it with `--help`). I
 2. **Break it down.** List the requirements: materials (with quantities), capabilities (`cut-wood-straight`, `solder`, `sew-machine`...), skills with a minimum level, and any space (spray booth, outdoor, a makerspace's laser).
 3. **Check them against the inventory**: `python scripts/inventory.py check --needs needs.json`. It returns `have`, `substitute` (something that covers the capability less well) and `missing` for each requirement. Then add judgement the script cannot make: makeshift substitutions (`references/substitutions.md`), offcuts and scrap the user has listed, and the skill stretch.
 4. **Price both paths.** Search the web for current buy options when you can (two or three real products across price tiers, with links). Cost the build: missing materials + consumables used + any tool you would have to buy. Count a new tool at full price, but say what else it unlocks. With no web access, estimate, and label prices `est.`
-5. **Decide** with the rubric in `references/make-or-buy.md`: cost, time, skill fit, quality and safety, customization, and the user's `prefs.enjoys_building` weighting. Some categories always lean buy, or need a certified part (mains wiring, load-bearing, child or food contact, pressure, fire). That rubric lists them.
+5. **Decide** by climbing the reuse ladder, using the rubric in `references/make-or-buy.md`: cost, time, skill fit, quality and safety, customization, and the user's `prefs.enjoys_building` weighting. Some categories always lean buy, or need a certified part (mains wiring, load-bearing, child or food contact, pressure, fire). That rubric lists them.
 6. **Answer pantry-style**: put the verdict first and the detail behind it. Use the output format in `references/make-or-buy.md`. The first three lines must tell the user what to do without scrolling.
 7. **Offer the follow-ups.** Add bought items to the inventory once they arrive. Put any missing tool on the wishlist (`wish --add`). After the build, log the project (`log`) and raise or add any skill it taught.
 

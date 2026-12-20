@@ -1,8 +1,8 @@
 # Makeshift
 
-**Build it or buy it, based on what you actually own.**
+**Reuse it, build it, or buy it, based on what you actually own.**
 
-Makeshift is an agent skill for people who make things: woodworking, sewing, electronics, 3D printing, repair, crafts, art. It keeps an inventory of your tools, supplies, skills and workspace access. When you get an idea, it tells you straight away whether to build it, buy it, or buy something close and modify it.
+Makeshift is an agent skill for people who make things: woodworking, sewing, electronics, 3D printing, repair, crafts, art. It keeps an inventory of your tools, supplies, skills and workspace access. When you get an idea, it shows you what you can already make, repurpose or reuse first, and then tells you straight away whether to build it, buy it, or buy something close and modify it.
 
 ## Install
 
@@ -34,10 +34,11 @@ Then ask:
 ## How it works
 
 1. **Inventory** your tools, materials, consumables, skills (rated 0 to 3) and spaces you can use, including a library or makerspace. Tools are tagged by what they can do, so a coping saw counts when a project needs curved cuts.
-2. **Break the idea down** into what it needs, and check each item: have, substitute or missing.
-3. **Price both paths.** Buy prices are searched live when possible. Estimated prices are labelled as estimates.
-4. **Decide** on cost, time, skill fit, quality, how custom it needs to be, and how much you enjoy building.
-5. **Update** the inventory as you buy, build and learn.
+2. **Reuse first.** Check whether something you own, or would throw away, can do the job as it is or repurposed, before planning a build or a purchase.
+3. **Break the idea down** into what it needs, and check each item: have, substitute or missing.
+4. **Price both paths.** Buy prices are searched live when possible. Estimated prices are labelled as estimates.
+5. **Decide** on cost, time, skill fit, quality, how custom it needs to be, and how much you enjoy building.
+6. **Update** the inventory as you buy, build and learn.
 
 Your inventory is one JSON file at `~/.makeshift/inventory.json`, or `makeshift-inventory.json` in your project folder. Only you have it.
 

@@ -15,7 +15,7 @@ For every factor, note which path it favours and how strongly. Do not add up a n
 | **Enjoyment** | `prefs.enjoys_building` is high, or they asked to make it | low, or they framed it as "I need a..." |
 | **Reuse** | a tool they'd buy unlocks wishlist items or interests | the purchase is a one-off |
 
-**Hybrid** often wins. Buy the hard part (motor, hardware, base furniture, electronics module, blank) and do the custom part yourself. Always look for one.
+**Reuse and Repurpose** are rungs above Build: check them first (see SKILL.md). They score like Build, minus the shopping, and they get extra credit for keeping things out of the bin. **Hybrid** often wins too. Buy the hard part (motor, hardware, base furniture, electronics module, blank) and do the custom part yourself. Always look for one.
 
 ## Safety categories: lean buy, or use certified parts
 
@@ -32,10 +32,12 @@ State the hazard in one line and give the safe route. This overrides cost and en
 ## Output format (pantry order)
 
 ```
-**Verdict: Build** (or Buy / Hybrid). One sentence on why.
+**Verdict: Repurpose** (or Reuse / Build / Hybrid / Buy). One sentence on why.
 Build ≈ $X + Y hrs · Buy from $A (link) · You have N of M things needed.
 
 **What you'd do**: 3 to 6 numbered steps at a glance.
+
+**Reuse first**: 1 or 2 ideas that use what they own or would throw away, including one unexpected idea, and the skill each idea grows. Leave this out only when the verdict is Reuse or Repurpose and these ideas are already the plan.
 
 **Shopping list** (only what's missing)
 - item, qty, est./live price, where to get it. Mark tool purchases with what else they unlock.
