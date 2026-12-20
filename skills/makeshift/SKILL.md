@@ -50,7 +50,7 @@ Done when the user has a verdict, both paths are costed, and every requirement i
 
 Capture fast first, tidy later. The user can paste a brain dump, a photo of a pegboard, shelf or drawer, an order history or receipt, or ask you to walk them room by room. Turn whatever they give into entries, confirm only what you are unsure of (a brand, a size, a skill level), then `add`. Keep unknown details as `null` rather than guessing. When something new arrives that was on the wishlist, clear it with `wish --done`.
 
-For a review, run `python scripts/inventory.py render --out inventory.html`. It writes a searchable page with skills and the most-used tools up top, and consumables running low flagged. Call out gaps worth closing, ranked by how many of their past or wishlisted projects each gap blocks.
+For a review, run `python scripts/inventory.py render --out inventory.html`. It writes a searchable page: what needs attention (tools needing repair, supplies running low), the most-used tools and skills up front, and materials, supplies, spaces and the wishlist in folds further back. Call out gaps worth closing, ranked by how many of their past or wishlisted projects each gap blocks.
 
 ## Scrounge
 

@@ -348,7 +348,25 @@ def cmd_check(args, path):
                      indent=2, ensure_ascii=False))
 
 
+FONTS = [("Space Grotesk", "SpaceGrotesk.woff2", "300 700"), ("Inter", "Inter.woff2", "100 900"),
+         ("JetBrains Mono", "JetBrainsMono.woff2", "100 800")]
+
+
+def font_faces():
+    """Latin subsets of the Precision Graphite faces, embedded so the page works offline (OFL, see assets/fonts)."""
+    import base64
+    out = []
+    for family, file, weights in FONTS:
+        f = Path(__file__).resolve().parent.parent / "assets" / "fonts" / file
+        if f.exists():
+            out.append(f'@font-face{{font-family:"{family}";src:url(data:font/woff2;base64,'
+                       f'{base64.b64encode(f.read_bytes()).decode()}) format("woff2");font-weight:{weights};font-display:swap}}')
+    return "\n".join(out)
+
+
 def cmd_render(args, path):
+    """Write the inventory page. Pantry order: what needs attention and the most-used tools up front,
+    the full lists of materials, supplies, spaces and the wishlist further back in folds."""
     inv = load(path)
     uses = {}
     for p in inv.get("projects", []):
@@ -356,63 +374,105 @@ def cmd_render(args, path):
             uses[i] = uses.get(i, 0) + 1
     esc = html.escape
 
-    def rows(kind, items, sort_key):
-        out = []
-        for e in sorted(items, key=sort_key):
-            tags = " ".join(f'<span class="tag">{esc(c)}</span>' for c in e.get("can", []))
-            loc = f'<span class="loc">{esc(e["location"])}</span>' if e.get("location") else ""
-            search = esc(" ".join([e["name"], e.get("category") or "", e.get("location") or "",
-                                   " ".join(e.get("can", [])), e.get("notes") or ""]).lower())
-            low = " low" if e.get("low") else ""
-            out.append(f'<li class="item{low}" data-s="{search}"><strong>{esc(describe(kind, e))}</strong> {loc}<div>{tags}</div></li>')
-        return "\n".join(out) or '<li class="empty">Nothing yet</li>'
+    def search_text(e):
+        return esc(" ".join([e.get("name", ""), e.get("category") or "", e.get("location") or "", " ".join(e.get("can", [])),
+                             e.get("notes") or "", e.get("condition") or "", e.get("access") or ""]).lower())
 
-    by_use = lambda e: (-uses.get(e["id"], 0), e["name"].lower())
+    def tags(e):
+        return "".join(f'<span class="tag">{esc(c)}</span>' for c in e.get("can", []))
+
+    def flags(e):
+        out = []
+        if e.get("condition") == "needs-repair":
+            out.append('<span class="flag repair">Needs repair</span>')
+        elif e.get("condition") and e["condition"] != "good":
+            out.append(f'<span class="flag low">{esc(e["condition"])}</span>')
+        if e.get("low"):
+            out.append('<span class="flag low">Low</span>')
+        if e.get("access", "own") != "own":
+            out.append(f'<span class="flag borrow">{esc(e["access"])}</span>')
+        return "".join(out)
+
+    def label(kind, e):
+        # Condition, low and access show as flags, so leave them out of the name line.
+        return describe(kind, {k: v for k, v in e.items() if k not in ("low", "condition", "access")})
+
+    def item(kind, e, extra=""):
+        loc = f' <span class="loc">{esc(e["location"])}</span>' if e.get("location") else ""
+        return (f'<li class="item" data-s="{search_text(e)}"><span class="name"><strong>{esc(label(kind, e))}</strong>{loc}'
+                f'<div>{tags(e)}</div></span>{flags(e)}{extra}</li>')
+
+    def listing(kind, items, key):
+        return "".join(item(kind, e) for e in sorted(items, key=key)) or '<li class="empty">Nothing yet</li>'
+
     by_name = lambda e: e["name"].lower()
-    low = [e for e in inv["consumables"] if e.get("low")]
-    sections_front = [
-        ("Running low", rows("consumable", low, by_name)) if low else None,
-        ("Skills", rows("skill", inv["skills"], lambda e: (-(e.get("level") or 0), e["name"].lower()))),
-        ("Tools", rows("tool", inv["tools"], by_use)),
+    tools = sorted(inv["tools"], key=lambda e: (-uses.get(e["id"], 0), e["name"].lower()))
+    tool_rows = "".join(item("tool", e, (f'<span class="uses">{uses[e["id"]]} use{"" if uses[e["id"]] == 1 else "s"}</span>' if uses.get(e["id"]) else '<span class="uses"></span>'))
+                        for e in tools) or '<li class="empty">No tools yet. Add the ones you reach for most.</li>'
+
+    def skill(e):
+        lvl = e.get("level") or 0
+        bars = "".join(f'<i class="{"on" if n < lvl else ""}"></i>' for n in range(3))
+        return (f'<li class="item" data-s="{search_text(e)}"><strong>{esc(e["name"])}</strong>'
+                f'<span class="lvl" role="img" aria-label="level {lvl} of 3">{bars}</span><div>{tags(e)}</div></li>')
+    skills = "".join(skill(e) for e in sorted(inv["skills"], key=lambda e: (-(e.get("level") or 0), e["name"].lower()))) \
+        or '<li class="empty">No skills yet.</li>'
+
+    # Needs attention: broken or worn tools first, then supplies running low.
+    worn = [("tool", e) for e in inv["tools"] if e.get("condition") and e["condition"] != "good"]
+    low = [("consumable", e) for e in inv["consumables"] if e.get("low")] + \
+          [("material", e) for e in inv["materials"] if e.get("low")]
+    attn = []
+    for kind, e in worn + low:
+        cls = "repair" if e.get("condition") == "needs-repair" else "low"
+        why = e.get("notes") or ("running low" if e.get("low") else e.get("condition", ""))
+        attn.append(f'<div class="item {cls}" data-s="{search_text(e)}"><div class="row" style="justify-content:space-between">'
+                    f'<strong>{esc(e["name"])}</strong>{flags(e)}</div><div class="small secondary">{esc(why)}'
+                    f'{" · " + esc(e["location"]) if e.get("location") else ""}</div></div>')
+    attention = "".join(attn) or '<p class="small muted" style="margin:10px 0 0">Nothing broken or running low.</p>'
+
+    n = {k: len(inv[p]) for k, p in KINDS.items()}
+    things = n["tool"] + n["material"] + n["consumable"]
+    tile = lambda v, label, cls="": f'<div class="card {cls}"><div class="stat">{v}</div><div class="statlabel">{label}</div></div>'
+    tiles = (tile(n["tool"], "tools") + tile(n["material"], "materials") + tile(n["consumable"], "supplies", "warn" if low else "")
+             + tile(n["skill"], "skills") + tile(n["space"], "spaces"))
+    if things == 0:
+        lead = "Nothing on hand yet. Add what you have and Claude will check it before suggesting anything to buy."
+    else:
+        lead = f"{things} thing{'s' if things != 1 else ''} on hand"
+        if attn:
+            lead += f", {len(attn)} need{'s' if len(attn) == 1 else ''} attention"
+        lead += ". Claude checks this before suggesting anything to buy."
+
+    projects = sorted(inv.get("projects", []), key=lambda p: p.get("date", ""), reverse=True)[:3]
+    recent = ""
+    if projects:
+        recent = '<div class="panel"><div class="head" style="margin:0"><h2>Recent projects</h2></div>' + "".join(
+            f'<div class="item" data-s="{esc((p.get("name", "") + " " + p.get("verdict", "")).lower())}" style="padding:12px 0;border-top:1px solid var(--line);margin-top:10px">'
+            f'<strong>{esc(p.get("name", ""))}</strong><div class="small muted">{esc(p.get("verdict", ""))}'
+            f'{" · " + esc(p["date"]) if p.get("date") else ""} · used {len(p.get("used", []))} things you had</div></div>' for p in projects) + "</div>"
+
+    wish = "".join(f'<li class="item" data-s="{esc((w.get("name", "") + " " + w.get("why", "")).lower())}"><span class="name"><strong>{esc(w.get("name", ""))}</strong>'
+                   f'<div class="small secondary">{esc(w.get("why", ""))}</div></span>'
+                   f'{"<span class=uses>$" + esc(str(w["est_price"])) + "</span>" if w.get("est_price") else ""}</li>'
+                   for w in inv["wishlist"]) or '<li class="empty">Nothing yet</li>'
+    back_sections = [
+        ("Materials", n["material"], listing("material", inv["materials"], by_name), "cards"),
+        ("Supplies", n["consumable"], listing("consumable", inv["consumables"], by_name), "cards"),
+        ("Spaces & access", n["space"], listing("space", inv["spaces"], by_name), "cards"),
+        ("Wishlist", len(inv["wishlist"]), wish, "rows"),
     ]
-    sections_back = [
-        ("Materials", rows("material", inv["materials"], by_name)),
-        ("Consumables", rows("consumable", inv["consumables"], by_name)),
-        ("Spaces & access", rows("space", inv["spaces"], by_name)),
-        ("Wishlist", "\n".join(f'<li class="item" data-s="{esc(w.get("name","").lower())}"><strong>{esc(w.get("name",""))}</strong> {esc(w.get("why",""))}</li>' for w in inv["wishlist"]) or '<li class="empty">Nothing yet</li>'),
-    ]
-    front = "\n".join(f'<section><h2>{t}</h2><ul>{b}</ul></section>' for s in sections_front if s for t, b in [s])
-    back = "\n".join(f'<details open><summary>{t}</summary><ul>{b}</ul></details>' for t, b in sections_back)
+    back = "\n".join(f'<details class="back"><summary>{t}<span class="count">{c}</span></summary><ul class="{cls}">{b}</ul></details>'
+                     for t, c, b, cls in back_sections)
     counts = " · ".join(f"{len(inv[p])} {p}" for p in KINDS.values())
-    page = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Makeshift inventory</title>
-<style>
-:root{{--bg:#faf8f5;--fg:#1f1d1a;--muted:#6b665e;--line:#e4dfd7;--accent:#b4532a;--low:#fff1e6}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#1a1917;--fg:#eeeae4;--muted:#a39d93;--line:#3a3733;--accent:#e08a5c;--low:#3a2a1f}}}}
-*{{box-sizing:border-box}}
-body{{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:960px;margin:0 auto;padding:1.5rem}}
-h1{{margin:0 0 .25rem}} .meta{{color:var(--muted);margin:0 0 1rem}}
-.search{{position:sticky;top:0;z-index:10;background:var(--bg);padding:.5rem 0 .75rem;margin:0 -.25rem;padding-inline:.25rem;box-shadow:0 6px 8px -6px rgba(0,0,0,.25)}}
-input{{width:100%;font:inherit;padding:.7rem 1rem;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}}
-input:focus{{outline:3px solid var(--accent);outline-offset:1px}}
-h2,summary{{font-size:1.1rem;font-weight:650;margin:1.5rem 0 .5rem;cursor:default}} summary{{cursor:pointer}}
-ul{{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:.5rem}}
-.item{{border:1px solid var(--line);border-radius:8px;padding:.5rem .75rem}} .item.low{{background:var(--low)}}
-.loc{{color:var(--muted);font-size:.85rem}} .tag{{display:inline-block;font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 .45rem;margin:.2rem .2rem 0 0}}
-.empty{{color:var(--muted)}} [hidden]{{display:none}}
-</style></head><body>
-<h1>Makeshift inventory</h1><p class="meta">{counts} · rendered {today()}</p>
-<label for="q" class="meta">Search by name, capability, location or notes</label>
-<div class="search"><input id="q" type="search" placeholder="e.g. clamp, cut-wood-curve, garage" autofocus></div>
-{front}
-{back}
-<script>
-const q=document.getElementById('q');
-q.addEventListener('input',()=>{{const v=q.value.toLowerCase().trim();
-document.querySelectorAll('.item').forEach(li=>li.hidden=v&&!li.dataset.s.includes(v));}});
-</script></body></html>"""
-    Path(args.out).write_text(page)
+
+    tpl = (Path(__file__).resolve().parent / "inventory_template.html").read_text(encoding="utf-8")
+    page = tpl
+    for k, v in {"__FONTS__": font_faces(), "__LEAD__": esc(lead), "__TILES__": tiles, "__TOOLS__": tool_rows, "__SKILLS__": skills,
+                 "__ATTN_N__": str(len(attn)), "__ATTENTION__": attention, "__RECENT__": recent, "__BACK__": back,
+                 "__COUNTS__": counts, "__DATE__": today()}.items():
+        page = page.replace(k, v)
+    Path(args.out).write_text(page, encoding="utf-8")
     print(f"Wrote {args.out}")
 
 

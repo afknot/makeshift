@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makeshift inventory</title>
+<style>
+/* Precision Graphite, shared with Twinzies and Tasties. Dark by default; in light mode the teal only fills things
+   and coloured text uses the deep teal, so every pair stays above 4.5:1. */
+__FONTS__
+:root{color-scheme:dark;--ground:#0C0D10;--surface:#15171C;--raised:#1D2027;--line:#2A2E37;--edge:#626B7C;
+--text:#F2F3F5;--secondary:#C3C8D2;--muted:#9AA1AE;--brand:#3CCFAE;--brand-text:#3CCFAE;--brand-tint:#0E2621;--brand-edge:#1D4A40;--on-brand:#0C0D10;
+--warn:#FF9A7E;--warn-tint:#2A1A16;--warn-edge:#4E2C24;--caution:#FFC266;--caution-tint:#2A1A10;--caution-edge:#4E3A1A;--shadow:none;
+--display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--ground:#F4F5F7;--surface:#FFFFFF;--raised:#F4F5F7;--line:#E3E6EA;--edge:#7A8291;
+--text:#15171C;--secondary:#3D434D;--muted:#5C6370;--brand-text:#00745F;--brand-tint:#DDF5EF;--brand-edge:#B5E6DA;--on-brand:#15171C;
+--warn:#A8341A;--warn-tint:#FCEAE5;--warn-edge:#F3C9BD;--caution:#8A5A00;--caution-tint:#FFF3DA;--caution-edge:#F0DDB0;
+--shadow:0 1px 2px rgba(16,18,24,.05),0 8px 24px rgba(16,18,24,.06)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:15px/1.5 var(--body)}
+.wrap{max-width:1280px;margin:0 auto;padding:22px}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-.02em;margin:0}
+h1{font-size:44px;line-height:1;letter-spacing:-.04em}h2{font-size:22px}
+.muted{color:var(--muted)}.secondary{color:var(--secondary)}.small{font-size:13px}.mono{font-family:var(--mono)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Header: logo, sticky search, one primary action. The search stays solid so cards never show through it. */
+header.top{position:sticky;top:0;z-index:10;background:var(--ground);display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 0;margin:-14px 0 8px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:8px;color:var(--brand-text)}
+.brand span{font:700 26px/1 var(--display);letter-spacing:-.02em;color:var(--text)}
+@media (prefers-color-scheme:light){.brand span{color:var(--brand-text)}}
+.find{flex:1 1 300px;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:999px;background:var(--surface);border:1px solid var(--edge)}
+.find input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:14px}
+.find:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--brand);color:var(--on-brand);font-weight:600;font-size:14px;cursor:pointer}
+.ghost{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.ghost:hover{border-color:var(--edge)}
+/* Surfaces */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow)}
+.tint{background:var(--brand-tint);border-color:var(--brand-edge);box-shadow:none}
+.split{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin-bottom:18px}
+.split>.main{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:18px}.split>.side{flex:1 1 320px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero{padding:28px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.hero>.lead{flex:1 1 280px}
+.tiles{flex:2 1 380px;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;align-content:start}
+.tiles .card{padding:14px 16px;border-radius:18px;box-shadow:none;background:var(--raised);border-color:transparent}
+.stat{font:500 30px/1 var(--mono)}.statlabel{color:var(--muted);font-size:13px;margin-top:6px}
+.tiles .warn .stat{color:var(--caution)}
+.quick textarea{width:100%;min-height:76px;resize:vertical;background:var(--ground);border:1px solid var(--edge);border-radius:18px;padding:12px 14px;font-size:14px}
+.quick textarea:focus{outline:2px solid var(--brand);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+/* Lists keep the .item / data-s contract the search relies on. */
+ul{list-style:none;padding:0;margin:0}
+ul.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
+ul.cards .item{border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+ul.rows .item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+ul.rows .item:last-child{border-bottom:0}
+.item strong{font-weight:600}
+.item .name{flex:1 1 220px;min-width:0}
+.loc{color:var(--muted);font-size:13px}
+.uses{font:500 12px var(--mono);color:var(--muted);min-width:58px;text-align:right}
+.tag{display:inline-block;font:500 12px/1.6 var(--mono);color:var(--secondary);background:var(--raised);border-radius:8px;padding:0 7px;margin:4px 4px 0 0}
+.lvl{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.lvl i{width:14px;height:6px;border-radius:3px;background:var(--line)}.lvl i.on{background:var(--brand)}
+.flag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.flag.repair{color:var(--warn);background:var(--warn-tint)}.flag.low{color:var(--caution);background:var(--caution-tint)}.flag.borrow{color:var(--brand-text);background:var(--brand-tint)}
+.attention .item{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px;display:block}
+.attention .item.repair{background:var(--warn-tint);border-color:var(--warn-edge)}
+.attention .item.low{background:var(--caution-tint);border-color:var(--caution-edge)}
+.empty{color:var(--muted);border:1px dashed var(--edge);border-radius:18px;padding:14px}
+details.back{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:4px 20px;margin-bottom:10px;box-shadow:var(--shadow)}
+details.back summary{cursor:pointer;padding:14px 0;font:700 17px var(--display);display:flex;justify-content:space-between;gap:12px}
+details.back summary .count{font:500 13px var(--mono);color:var(--muted)}
+details.back[open]{padding-bottom:16px}
+.backtitle{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:26px 0 10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--raised);border:1px solid var(--edge);border-radius:14px;padding:12px 18px;font-size:14px;max-width:calc(100% - 32px)}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:13px;margin:28px 0 8px}
+@media (max-width:640px){.wrap{padding:16px}h1{font-size:32px}.hero{padding:20px}.panel{padding:18px;border-radius:24px}
+header.top{gap:10px;padding:10px 0}.brand span{font-size:22px}.find{order:3;flex-basis:100%}#addBtn{margin-left:auto}#addBtn .label{display:none}#addBtn{width:44px;padding:0;border-radius:50%}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{font-size:24px}.uses{display:none}
+/* One column in pantry order: summary, what needs attention, quick add, tools, then the rest. */
+.split{flex-direction:column;align-items:stretch}.split>.main,.split>.side{display:contents}.split>*>*{order:9}
+.hero{order:1}.attention{order:2}.quick{order:3}#tools{order:4}.tint{order:5}#skills{order:6}}
+</style></head><body><div class="wrap">
+<header class="top">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M31 17L24 29.12L10 29.12L3 17L10 4.88L24 4.88Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor"/></svg><span>Makeshift</span></div>
+  <label class="find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="vh">Search by name, capability, location or notes</span><input id="q" type="search" placeholder="Search: clamp, cut-wood-curve, garage" autocomplete="off"></label>
+  <button type="button" class="primary" id="addBtn" aria-label="Add things"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label">Add things</span></button>
+</header>
+<p id="nomatch" class="empty" hidden>Nothing on hand matches that. Ask Claude: “Use makeshift. Can I make it with what I have?”</p>
+<section class="split">
+  <div class="main">
+    <div class="panel hero">
+      <div class="lead"><h1>Your inventory</h1><p class="secondary" style="margin:14px 0 0">__LEAD__</p></div>
+      <div class="tiles">__TILES__</div>
+    </div>
+    <div class="panel quick" id="quick">
+      <div class="head"><h2>Add what you have</h2><span class="small muted">Type it the way you'd say it</span></div>
+      <label class="vh" for="addText">Things to add</label>
+      <textarea id="addText" placeholder="e.g. a 6 ft step ladder in the garage, half a can of white primer, I can do basic welding"></textarea>
+      <div class="row" style="margin-top:12px;justify-content:space-between"><span class="small muted">Claude sorts it into tools, materials, supplies and skills.</span><button type="button" class="primary" id="copyAdd">Copy for Claude</button></div>
+    </div>
+    <div class="panel" id="tools">
+      <div class="head"><h2>Tools</h2><span class="small muted">Most used first</span></div>
+      <ul class="rows">__TOOLS__</ul>
+    </div>
+    <div class="panel" id="skills">
+      <div class="head"><h2>Skills</h2><span class="small muted">Strongest first</span></div>
+      <ul class="cards">__SKILLS__</ul>
+    </div>
+  </div>
+  <div class="side">
+    <div class="panel attention"><div class="head" style="margin:0"><h2>Needs attention</h2><span class="stat" style="font-size:22px">__ATTN_N__</span></div>__ATTENTION__</div>
+    <div class="panel tint"><div class="small mono" style="color:var(--brand-text);text-transform:uppercase">Make something</div>
+      <h2 style="margin:8px 0">What can I make with this?</h2>
+      <p class="secondary small" style="margin:0 0 14px">Claude checks this inventory first, then climbs the ladder: reuse, repurpose, build, hybrid, buy.</p>
+      <button type="button" class="primary" style="width:100%" data-prompt="Use makeshift. What could I make this weekend from what I already have, without buying anything?">Copy the prompt</button></div>
+    __RECENT__
+  </div>
+</section>
+<div class="backtitle">Further back</div>
+__BACK__
+<footer>__COUNTS__ · rendered __DATE__</footer>
+</div>
+<script>
+const q=document.getElementById('q'), none=document.getElementById('nomatch');
+q.addEventListener('input',()=>{const v=q.value.toLowerCase().trim();let shown=0;
+  document.querySelectorAll('.item').forEach(li=>{li.hidden=!!v&&!li.dataset.s.includes(v);if(!li.hidden)shown++});
+  // Open the back sections that hold a match, so nothing found stays hidden behind a closed fold.
+  if(v)document.querySelectorAll('details.back').forEach(d=>{if(d.querySelector('.item:not([hidden])'))d.open=true});
+  none.hidden=!v||shown>0;});
+function toast(m){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>el.remove(),3200)}
+function copy(t){const ok=()=>toast('Copied. Paste it into your Claude session.'),no=()=>toast('Copy this into Claude: '+t);navigator.clipboard?navigator.clipboard.writeText(t).then(ok,no):no()}
+document.getElementById('addBtn').onclick=()=>{const t=document.getElementById('addText');t.scrollIntoView({block:'center'});t.focus()};
+document.getElementById('copyAdd').onclick=()=>{const v=document.getElementById('addText').value.trim();copy('Use makeshift. Add to my inventory: '+(v||'[what you have]'))};
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>copy(b.dataset.prompt));
+</script></body></html>
