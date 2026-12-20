@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: scrounge-zero-purchase
+expected_outcome: |
+  Three to five projects the user can start today using only listed items, matched to their interests and skill levels, each naming what it uses from inventory.
+context:
+  scaffold_script: place-files.sh
+---
+tags: [makeshift]
+max_turns: 30
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebSearch, WebFetch]

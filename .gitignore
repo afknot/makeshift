@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env*
+*.zip
+*.skill
+# Personal inventories (keep yours out of the repo)
+/makeshift-inventory.json
+/inventory.html

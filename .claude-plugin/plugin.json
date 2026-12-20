@@ -1,0 +1,10 @@
+{
+  "name": "makeshift",
+  "version": "1.0.0",
+  "description": "Inventory your tools, supplies and skills, then get an honest build-or-buy answer for whatever you want to make.",
+  "author": { "name": "Alex Robinson", "url": "https://afk.consulting" },
+  "homepage": "https://github.com/afknot/makeshift",
+  "repository": "https://github.com/afknot/makeshift",
+  "license": "MIT",
+  "keywords": ["diy", "maker", "crafts", "woodworking", "inventory", "build-vs-buy"]
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "prefs": {
+    "enjoys_building": 0.7,
+    "interests": ["woodworking", "home decor", "electronics"],
+    "budget_note": "fine buying a tool if it gets reused",
+    "units": "imperial"
+  },
+  "spaces": [
+    { "id": "s-garage", "name": "Garage bench", "can": ["large-assembly", "messy-ok", "outdoor-finish"], "access": "own", "notes": "no dust collection" },
+    { "id": "s-library-makerspace", "name": "Library makerspace", "can": ["print-3d", "cut-laser", "engrave-laser"], "access": "makerspace", "notes": "book 2-hour slots; laser bed 12x20 in" }
+  ],
+  "tools": [
+    { "id": "t-drill", "name": "Cordless drill/driver", "category": "woodworking", "can": ["drill-wood", "drill-metal", "drive-screws"], "location": "garage pegboard", "condition": "good", "access": "own" },
+    { "id": "t-jigsaw", "name": "Jigsaw", "category": "woodworking", "can": ["cut-wood-curve", "cut-wood-straight", "cut-plastic"], "location": "garage shelf", "condition": "good", "access": "own", "notes": "wood blades only" },
+    { "id": "t-orbital-sander", "name": "Random orbital sander", "category": "woodworking", "can": ["sand"], "location": "garage shelf", "condition": "good", "access": "own" },
+    { "id": "t-bar-clamps", "name": "Bar clamps", "category": "woodworking", "qty": 4, "size": "24 in", "can": ["clamp"], "location": "garage wall", "access": "own" },
+    { "id": "t-tape-measure", "name": "Tape measure", "category": "measuring", "can": ["measure-length"], "location": "junk drawer", "access": "own" },
+    { "id": "t-speed-square", "name": "Speed square", "category": "measuring", "can": ["mark-layout", "measure-angle"], "access": "own" },
+    { "id": "t-soldering-iron", "name": "Soldering iron (Pinecil)", "category": "electronics", "can": ["solder"], "location": "electronics bin", "access": "own" },
+    { "id": "t-multimeter", "name": "Multimeter", "category": "electronics", "can": ["measure-electrical"], "access": "own" },
+    { "id": "t-sewing-machine", "name": "Sewing machine", "category": "sewing-textiles", "can": ["sew-machine", "cut-fabric"], "location": "hall closet", "condition": "needs-repair", "access": "own", "notes": "bobbin tension off" }
+  ],
+  "materials": [
+    { "id": "m-plywood-offcuts", "name": "Plywood offcuts", "category": "woodworking", "qty": 3, "unit": "piece", "size": "3/4 in, about 2x2 ft each", "location": "garage rack" },
+    { "id": "m-pine-1x4", "name": "Pine 1x4", "category": "woodworking", "qty": 16, "unit": "ft", "location": "garage rack" },
+    { "id": "m-esp32", "name": "ESP32 dev board", "category": "electronics", "qty": 2, "unit": "piece", "location": "electronics bin" }
+  ],
+  "consumables": [
+    { "id": "c-wood-glue", "name": "Wood glue", "category": "adhesives", "qty": 8, "unit": "oz", "location": "garage shelf" },
+    { "id": "c-wood-screws", "name": "Wood screws #8 assorted", "category": "fastening", "location": "garage organizer" },
+    { "id": "c-sandpaper", "name": "Sandpaper discs 80/120/220", "category": "woodworking", "low": true },
+    { "id": "c-spray-paint-black", "name": "Spray paint matte black", "category": "painting-finishing", "qty": 1, "unit": "can" }
+  ],
+  "skills": [
+    { "id": "k-basic-carpentry", "name": "Basic carpentry", "level": 2, "can": ["cut-wood-straight", "drive-screws", "glue-wood"] },
+    { "id": "k-soldering", "name": "Through-hole soldering", "level": 2, "can": ["solder"] },
+    { "id": "k-arduino", "name": "Arduino / ESP32 programming", "level": 1, "can": ["program-microcontroller"] },
+    { "id": "k-machine-sewing", "name": "Machine sewing", "level": 1, "can": ["sew-machine"] },
+    { "id": "k-finishing", "name": "Paint and finish", "level": 2, "can": ["paint-spray", "paint-brush", "stain"] }
+  ],
+  "wishlist": [
+    { "name": "Pocket-hole jig", "why": "face frames and cabinet doors", "est_price": 40 }
+  ],
+  "projects": [
+    { "name": "Floating shelf", "date": "2026-11-02", "verdict": "build", "used": ["t-drill", "t-jigsaw", "t-orbital-sander", "c-wood-glue"] }
+  ]
+}

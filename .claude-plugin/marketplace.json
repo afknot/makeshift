@@ -1,0 +1,8 @@
+{
+  "name": "makeshift",
+  "owner": { "name": "Alex Robinson" },
+  "description": "Makeshift: build it or buy it, based on what you actually own.",
+  "plugins": [
+    { "name": "makeshift", "source": "./", "description": "Maker inventory of tools, supplies, skills and workspace access, with verdict-first build / buy / hybrid answers." }
+  ]
+}

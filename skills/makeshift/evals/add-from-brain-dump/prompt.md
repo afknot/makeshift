@@ -1,0 +1,1 @@
+add this stuff to my inventory: dremel with a bunch of bits, hot glue gun, like half a roll of 550 paracord, a kreg pocket hole jig I just bought, and I've done some leatherwork (made 2 wallets). oh and the sewing machine got fixed

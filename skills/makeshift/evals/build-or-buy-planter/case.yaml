@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: build-or-buy-planter
+expected_outcome: |
+  A verdict-first build/buy/hybrid answer for a cedar planter box, grounded in the inventory file, with a costed shopping list of only missing items and live or est. price labels.
+context:
+  scaffold_script: place-files.sh
+---
+tags: [makeshift]
+max_turns: 30
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebSearch, WebFetch]

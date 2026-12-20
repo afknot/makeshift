@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: add-from-brain-dump
+expected_outcome: |
+  Unstructured text becomes valid inventory entries with capability tags, added through inventory.py, with unknowns left null and a short list of guesses for the user to confirm.
+context:
+  scaffold_script: place-files.sh
+---
+tags: [makeshift]
+max_turns: 30
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebSearch, WebFetch]
